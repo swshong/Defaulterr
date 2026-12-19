@@ -7,6 +7,28 @@ to [`ghcr.io/swshong/defaulterr`](https://github.com/swshong/Defaulterr/pkgs/con
 All notable changes to this fork (relative to upstream) are documented here.
 Upstream history prior to the fork lives in the [original project](https://github.com/varthe/Defaulterr).
 
+## 2026-12-19
+
+### Reviewed & patched by Claude Opus 5.5
+
+Dependency and CVE pass by **Claude Opus 5.5** (Anthropic) on 2026-12-19. Production
+dependencies had no known advisories; this pass clears the dev-only ones and takes in-range updates.
+
+### Security
+
+- **`cross-spawn` 7.0.6 → 7.1.2** (dev-only, via ESLint): clears GHSA-ghv9-86vm-4v8m (critical),
+  GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (high). All three are Windows-only command or
+  argument injection in the linter's toolchain; none of it ships in the image, which installs
+  production dependencies only.
+
+### Changed
+
+- `axios` 1.21.1 → 1.22.0 and `js-yaml` 4.3.2 → 4.3.3 (in-range, no advisories).
+- Lockfile only; `package.json` is unchanged. `npm audit` reports 0 vulnerabilities; lint and
+  the 31-test suite pass.
+- The base image already carries Node 24.24.0 (the 2026-12-07 security release) via the weekly
+  scheduled rebuild.
+
 ## 2026-11-10
 
 ### Reviewed & patched by Claude Fable 5.2
@@ -270,4 +292,4 @@ The fork's divergence from upstream, as it stands at this review, is catalogued 
 
 ---
 
-_Reviewed and documented with assistance from Claude Opus 4.8 (2026-06-06), Claude Fable 5 (2026-07-10), Claude Opus 5 (2026-08-05, 2026-08-20, 2026-10-16), and Claude Fable 5.2 (2026-11-10)._
+_Reviewed and documented with assistance from Claude Opus 4.8 (2026-06-06), Claude Fable 5 (2026-07-10), Claude Opus 5 (2026-08-05, 2026-08-20, 2026-10-16), Claude Fable 5.2 (2026-11-10), and Claude Opus 5.5 (2026-12-19)._
