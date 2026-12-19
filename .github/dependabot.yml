@@ -8,10 +8,19 @@ updates:
       npm:
         patterns: ["*"]
         update-types: [minor, patch]
+    # Major upgrades (express 5, eslint 10, js-yaml 5, ...) need code changes;
+    # they are taken deliberately in a maintenance pass, not via Dependabot.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    # Stay on the current Node LTS line (node:24-alpine); move majors deliberately.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
