@@ -29,6 +29,16 @@ dependencies had no known advisories; this pass clears the dev-only ones and tak
 - The base image already carries Node 24.24.0 (the 2026-12-07 security release) via the weekly
   scheduled rebuild.
 
+### Dependabot
+
+- **Version updates were never running.** `.github/dependabot.yml` had been in place since
+  2026-11-10, but GitHub leaves version updates off on forks until the owner enables them, so no
+  update PRs were ever opened. Now enabled in repository settings.
+- **Major versions are ignored** for npm and the Node base image (#15). Majors such as Express 5,
+  ESLint 10, js-yaml 5 and Node 25/26 need code changes or a deliberate LTS move, so they are taken
+  in maintenance passes instead. Dependabot still proposes minor and patch bumps (grouped) and
+  GitHub Actions upgrades, and security alerts are unaffected.
+
 ## 2026-11-10
 
 ### Reviewed & patched by Claude Fable 5.2
