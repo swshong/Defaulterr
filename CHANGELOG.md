@@ -7,6 +7,24 @@ to [`ghcr.io/swshong/defaulterr`](https://github.com/swshong/Defaulterr/pkgs/con
 All notable changes to this fork (relative to upstream) are documented here.
 Upstream history prior to the fork lives in the [original project](https://github.com/varthe/Defaulterr).
 
+## 2026-12-20
+
+### Reviewed & patched by Claude Opus 5.5
+
+CodeQL code scanning and private vulnerability reporting enabled. CodeQL's first scan raised
+three `js/request-forgery` alerts on the Plex metadata requests.
+
+### Security
+
+- **Every id placed in a Plex request path is now checked to be numeric**, whether it came from the
+  webhook (already validated) or from a Plex response (previously trusted as-is). An invalid id is
+  skipped with a warning instead of being requested. The axios client also sets
+  `allowAbsoluteUrls: false`, so a request path can never replace the configured Plex server URL.
+- Exposure before this change was low: all requests still went to the configured Plex server, and
+  only a compromised Plex server could supply a non-numeric id. A new test feeds such ids from the
+  fake Plex and fails on the previous code, which requested `/library/metadata/http://…`.
+  The suite is now 32 tests.
+
 ## 2026-12-19
 
 ### Reviewed & patched by Claude Opus 5.5
@@ -302,4 +320,4 @@ The fork's divergence from upstream, as it stands at this review, is catalogued 
 
 ---
 
-_Reviewed and documented with assistance from Claude Opus 4.8 (2026-06-06), Claude Fable 5 (2026-07-10), Claude Opus 5 (2026-08-05, 2026-08-20, 2026-10-16), Claude Fable 5.2 (2026-11-10), and Claude Opus 5.5 (2026-12-19)._
+_Reviewed and documented with assistance from Claude Opus 4.8 (2026-06-06), Claude Fable 5 (2026-07-10), Claude Opus 5 (2026-08-05, 2026-08-20, 2026-10-16), Claude Fable 5.2 (2026-11-10), and Claude Opus 5.5 (2026-12-19, 2026-12-20)._

@@ -41,7 +41,19 @@ const axiosInstance = axios.create({
     // (which, unlike Authorization, is not stripped on a cross-host redirect) cannot be
     // carried to another host.
     maxRedirects: 0,
+    // Never let a request path override baseURL with an absolute URL.
+    allowAbsoluteUrls: false,
 })
+
+// Plex ids (ratingKey, partId) are integers. Every id that goes into a request path is
+// checked here, whether it came from the webhook or from a Plex response, so nothing
+// else can be spliced into the URL.
+const PLEX_ID_PATTERN = /^\d{1,12}$/
+const isPlexId = (value) => (typeof value === "string" || typeof value === "number") && PLEX_ID_PATTERN.test(String(value))
+const plexId = (value) => {
+    if (!isPlexId(value)) throw new Error(`Invalid Plex id: ${JSON.stringify(value)}`)
+    return Number(value)
+}
 
 // Utility to handle error logging
 const handleAxiosError = (context, error) => {
@@ -302,7 +314,7 @@ const fetchUpdatedMediaItems = async (libraryId, libraryType, lastUpdatedAt) => 
 // Fetch streams for a specific media item (movie or episode)
 const fetchStreamsForItem = async (itemId) => {
     try {
-        const { data } = await axiosInstance.get(`/library/metadata/${itemId}`)
+        const { data } = await axiosInstance.get(`/library/metadata/${plexId(itemId)}`)
         const metadata = data?.MediaContainer?.Metadata[0]
         var title = metadata?.title
         if (metadata?.type == 'episode') {
@@ -330,7 +342,7 @@ const fetchStreamsForItem = async (itemId) => {
 // Fetch all episodes of a season
 const fetchStreamsForSeason = async (seasonId) => {
     try {
-        const { data } = await axiosInstance.get(`/library/metadata/${seasonId}/children`)
+        const { data } = await axiosInstance.get(`/library/metadata/${plexId(seasonId)}/children`)
         const episodes = data?.MediaContainer?.Metadata || []
         if (episodes.length === 0) {
             logger.info(`No episodes found for '${data.parentTitle}' '${data.title}': Season ID ${seasonId}`)
@@ -355,7 +367,7 @@ const fetchStreamsForSeason = async (seasonId) => {
 // Fetch all seasons of a show
 const fetchStreamsForShow = async (showId) => {
     try {
-        const { data } = await axiosInstance.get(`/library/metadata/${showId}/children`)
+        const { data } = await axiosInstance.get(`/library/metadata/${plexId(showId)}/children`)
         const seasons = data?.MediaContainer?.Metadata || []
         if (seasons.length === 0) {
             logger.warn(`No seasons found for Show ID ${showId}: '${data.title}'`)
@@ -461,6 +473,12 @@ const postStreamUpdate = async (stream, username, group, token) => {
         .join(" and ")
     const target = `part ${stream.partId} for user ${username} in group ${group}`
 
+    if (!isPlexId(stream.partId)) {
+        logger.warn(`Update ${what} on ${target}: SKIPPED (invalid part id)`)
+        return false
+    }
+    const path = `/library/parts/${plexId(stream.partId)}?${queryParams.toString()}`
+
     if (config.dry_run) {
         logger.info(`DRY RUN: would set ${what} on ${target}`)
         return true
@@ -469,7 +487,7 @@ const postStreamUpdate = async (stream, username, group, token) => {
     for (let attempt = 1; attempt <= MAX_UPDATE_ATTEMPTS; attempt++) {
         try {
             await axiosInstance.post(
-                `/library/parts/${stream.partId}?${queryParams.toString()}`,
+                path,
                 {},
                 { headers: { "X-Plex-Token": token } }
             )
@@ -630,7 +648,6 @@ const performPartialRun = async (cleanRun) => {
 const WEBHOOK_TYPES = new Set(["movie", "show", "season", "episode"])
 // Plex ids are short decimal strings. Anything else is rejected before it can be interpolated
 // into a request path or written to the log.
-const isPlexId = (value) => (typeof value === "string" || typeof value === "number") && /^\d{1,12}$/.test(String(value))
 
 // Constant-time comparison. Both sides are hashed first so their lengths cannot leak either.
 const secretMatches = (provided) => {

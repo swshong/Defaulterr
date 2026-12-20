@@ -226,6 +226,30 @@ test("partial run: an episode changed after the watermark is processed even if i
     })
 })
 
+test("outbound: an id from a Plex response that is not numeric never becomes a request URL", async () => {
+    // A stand-in for a host the token must never reach
+    const stray = []
+    const catcher = http.createServer((req, res) => {
+        stray.push(req.url)
+        res.end("{}")
+    })
+    await new Promise((r) => catcher.listen(0, "127.0.0.1", r))
+    const elsewhere = `http://127.0.0.1:${catcher.address().port}/steal`
+    const items = { 1: [movie(5), { ...movie(6), ratingKey: elsewhere }, { ...movie(7), ratingKey: "../../identity" }] }
+    const opts = (fake) => ({ config: baseConfig(fake, { partial_run_on_start: true }), timestamps: { Movies: 0 } })
+    try {
+        await withApp({ items }, opts, async ({ fake, app }) => {
+            await app.waitFor(/FINISHED PARTIAL RUN/)
+            assert.deepEqual(stray, [], "no request may leave for a host taken from a Plex response")
+            const metadata = fake.requests.filter((r) => r.path.startsWith("/library/metadata/")).map((r) => r.path)
+            assert.deepEqual(metadata, ["/library/metadata/5"], "only the numeric id is fetched")
+            assert.ok(fake.updates().some((u) => u.path === "/library/parts/50"), "the valid item is still applied")
+        })
+    } finally {
+        await new Promise((r) => catcher.close(r))
+    }
+})
+
 test("partial run: nothing changed means no metadata fetches and no writes", async () => {
     const opts = (fake) => ({ config: baseConfig(fake, { partial_run_on_start: true }), timestamps: { Movies: 5000 } })
     await withApp({ items: { 1: [movie(5), movie(6)] } }, opts, async ({ fake, app }) => {

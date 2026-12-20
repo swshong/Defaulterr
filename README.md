@@ -567,6 +567,7 @@ the `- disabled` subtitle fallback; added a `/health` endpoint; and rebased the 
 > | 2026-10-16 | Claude Opus 5 | Cleared 9 advisories incl. critical `proxy-addr` IP spoofing and 12 `axios` CVEs |
 > | 2026-11-10 | Claude Fable 5.2 | Four-pass review: fixed missed episode changes, hardened the webhook, added a 31-test suite |
 > | 2026-12-19 | Claude Opus 5.5 | Cleared dev-only `cross-spawn` advisories (1 critical, 2 high); in-range `axios` and `js-yaml` updates; enabled Dependabot version updates (minor/patch only) |
+> | 2026-12-20 | Claude Opus 5.5 | Enabled CodeQL; validated every Plex id used in a request URL (3 alerts) |
 >
 > `npm audit` is kept at **0 known vulnerabilities**. Per-pass detail in [CHANGELOG.md](CHANGELOG.md).
 
